@@ -12,7 +12,7 @@ function Footer() {
             <li><Link to="/etlap">Étlap</Link></li>
             <li><Link to="/rolunk">Éttermünk</Link></li>
             <li><Link to="/rendeles">Rendelés</Link></li>
-        </ul>
+        </ul> 
         <ul>
            <li></li>
            <li></li>

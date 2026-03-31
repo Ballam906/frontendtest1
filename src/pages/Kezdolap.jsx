@@ -24,6 +24,40 @@ export default function Kezdolap() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [fade, setFade] = useState(true);
 
+  const [chefSpecials, setChefSpecials] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("https://localhost:7218/api/ChefSpecial/GetAll") // Ellenőrizd az URL-t!
+      .then(res => res.json())
+      .then(data => {
+        // Mivel a JSON-ödnek van egy "result" mezője, azt mentjük el
+        setChefSpecials(data.result || []);
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error("Hiba a séf ajánlatának betöltésekor:", err);
+        setLoading(false);
+      });
+  }, []);
+
+  const [restaurants, setRestaurants] = useState([]);
+  const [restaurantsLoading, setRestaurantsLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("https://localhost:7218/api/Restaurant/GetAll") 
+      .then(res => res.json())
+      .then(data => {
+        // A JSON-öd alapján a "result" tömbben vannak az adatok
+        setRestaurants(data.result || []);
+        setRestaurantsLoading(false);
+      })
+      .catch(err => {
+        console.error("Hiba az éttermek betöltésekor:", err);
+        setRestaurantsLoading(false);
+      });
+  }, []);
+
   const prevSlide = () => {
     setFade(false);
     setTimeout(() => {
@@ -79,51 +113,37 @@ export default function Kezdolap() {
         <div className="container">
           <h2 className="section__title">A séf ajánlata</h2>
           <p className="section__subtitle">
-            Három fogás, amit a séfünk bármikor szívből ajánl.
+            Különleges fogások, amiket a séfünk szívből ajánl.
           </p>
 
           <div className="chef-grid">
-            <article className="card chef-card">
-              <div className="card__image-wrapper">
-                <img src={ASF1_SonkasPizza} alt="Sonkás pizza" className="card__image" />
-              </div>
-              <div className="card__content">
-                <h3 className="card__title">Klasszikus sonkás pizza</h3>
-                <p className="card__text">
-                  Klasszikus olasz pizza ropogós tésztán, gazdagon megpakolva
-                  zamatos sonkával és olvadt sajttal — egyszerű, mégis
-                  ellenállhatatlan ízvilág minden alkalomra.
-                </p>
-              </div>
-            </article>
-
-            <article className="card chef-card">
-              <div className="card__image-wrapper">
-                <img src={ASF2_tbonesteak} alt="T-bone steak" className="card__image" />
-              </div>
-              <div className="card__content">
-                <h3 className="card__title">T-bone steak</h3>
-                <p className="card__text">
-                  Prémium marhahús két textúrával egy szeletben: omlós bélszín
-                  és szaftos hátszín tökéletesre sütve, fűszeres vajjal és
-                  grillezett körettel tálalva.
-                </p>
-              </div>
-            </article>
-
-            <article className="card chef-card">
-              <div className="card__image-wrapper">
-                <img src={ASF3_gordonbleu} alt="Gordon bleu" className="card__image" />
-              </div>
-              <div className="card__content">
-                <h3 className="card__title">Gordon bleu</h3>
-                <p className="card__text">
-                  Ropogósra sült, aranybarna panírban omlós csirkemell, ízletes
-                  sonkával és olvadt sajttal töltve — igazi házias kedvenc,
-                  frissen tálalva.
-                </p>
-              </div>
-            </article>
+            {loading ? (
+              <p>Ajánlatok betöltése...</p>
+            ) : (
+              chefSpecials.map((item) => (
+                <article key={item.id} className="card chef-card">
+                  <div className="card__image-wrapper">
+                    {/* Itt a backendből jövő image_Url-t használjuk */}
+                    <img 
+                      src={item.product.image_Url || "/placeholder.jpg"} 
+                      alt={item.product.name} 
+                      className="card__image" 
+                    />
+                  </div>
+                  <div className="card__content">
+                    <h3 className="card__title">{item.product.name}</h3>
+                    <p className="card__text">
+                      {item.product.description}
+                    </p>
+                    {item.customNote && (
+                      <p className="card__meta" style={{fontStyle: 'italic', color: '#e67e22'}}>
+                         Megjegyzés: {item.customNote}
+                      </p>
+                    )}
+                  </div>
+                </article>
+              ))
+            )}
           </div>
         </div>
       </section>
@@ -184,58 +204,44 @@ export default function Kezdolap() {
         </div>
       </section>
 
-      <section className="section section--dark">
-        <div className="container">
-          <h2 className="section__title section__title--light">Éttermeink</h2>
-          <p className="section__subtitle section__subtitle--light">
-            Miskolc több pontján várunk, hogy élőben is átélhesd a Pizzarena hangulatot.
-          </p>
+      <section className="section section--dark" style={{ backgroundColor: '#1a1a1a', color: '#ffffff', padding: '50px 0' }}>
+  <div className="container">
+    <h2 className="section__title" style={{ color: '#ffffff' }}>Éttermeink</h2>
+    <p className="section__subtitle" style={{ color: '#eeeeee' }}>
+      Miskolc több pontján várunk, hogy élőben is átélhesd a Pizzarena hangulatot.
+    </p>
 
-          <div className="locations-grid">
-            <article className="card location-card">
-              <div className="card__image-wrapper">
-                <img src={Etterem} alt="Pizzarena Hunyadi János utca 5. étterem" className="card__image"/>
-              </div>
-              <div className="card__content">
-                <h3 className="card__title">Miskolc, Hunyadi János utca 5.</h3>
-                <p className="card__text">
-                 Nyugodtabb környék, családbarát hangulat, terasz jó idő
-                  esetén – ideális hétvégi ebédekhez.
-                </p>
-                <p className="card__meta">Nyitva: H–V 11:00–23:00</p>
-              </div>
-            </article>
-
-            <article className="card location-card">
-              <div className="card__image-wrapper">
-                <img src={Etterem} alt="Pizzarena Kiss tábornok út 6 étterem" className="card__image"/>
-              </div>
-              <div className="card__content">
-                <h3 className="card__title">Miskolc, Kiss tábornok út 6</h3>
-                <p className="card__text">
-                  Modern, fiatalos belső tér, kényelmes ülőhelyek és nagy
-                  társaságokra szabott asztalok.
-                </p>
-                <p className="card__meta">Nyitva: H–V 11:30–23:30</p>
-              </div>
-            </article>
-
-            <article className="card location-card">
-              <div className="card__image-wrapper">
-                <img src={Etterem} alt="Pizzarena Buda étterem" className="card__image"/>
-              </div>
-              <div className="card__content">
-                <h3 className="card__title">Miskolc Pláza 2. emelet</h3>
-                <p className="card__text">
-                   Központi elhelyezkedés, gyors kiszolgálás és barátságos
-                  légkör – tökéletes munka utáni találkozókhoz.
-                </p>
-                <p className="card__meta">Nyitva: H–V 12:00–22:30</p>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
+    <div className="locations-grid">
+      {restaurantsLoading ? (
+        <p>Éttermek betöltése...</p>
+      ) : (
+        restaurants.map((place) => (
+          <article key={place.id} className="card location-card">
+            <div className="card__image-wrapper">
+              {/* Ha az imageUrl "errewew" (vagyis nem valódi link), akkor a beimportált Etterem kép jelenik meg */}
+              <img 
+                src={place.imageUrl && place.imageUrl.startsWith("http") ? place.imageUrl : Etterem} 
+                alt={place.name} 
+                className="card__image"
+              />
+            </div>
+            <div className="card__content">
+              {/* Megjelenítjük a nevet és a címet is */}
+              <h3 className="card__title">{place.name}</h3>
+              <p className="card__text" style={{ fontWeight: 'bold', color: '#ffcc00' }}>
+                {place.address}
+              </p>
+              <p className="card__text">
+                {place.description}
+              </p>
+              <p className="card__meta">Nyitva: {place.openingHours}</p>
+            </div>
+          </article>
+        ))
+      )}
+    </div>
+  </div>
+</section>
 
       <footer className="footer">
         <div className="container">
